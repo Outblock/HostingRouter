@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.part }}
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [macos, ios, example]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: Test
+        run: scripts/test.sh ${{ matrix.part }}
