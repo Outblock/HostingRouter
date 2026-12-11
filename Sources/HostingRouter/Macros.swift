@@ -14,10 +14,10 @@ import SwiftUI
 /// Writes:
 /// - `page`: `ProfileView(id: id)`, the case's values passed by their labels (unlabeled ones in order);
 /// - `presentation`, when a case gives one (the rest push);
-/// - `init?(url:)` and `linkPath` for cases with a `path:` (`RouteURL` explains patterns);
+/// - `init?(url:)` and `linkPath` for cases with a `path:` (`RouteURL` explains patterns), and `LinkableRoute`;
 /// - `Kind`, a `CaseIterable` of the cases, with `kind` and `linkPatterns`, for tests that cover every page.
 @attached(member, names: named(page), named(presentation), named(init(url:)), named(linkPath), named(Kind), named(kind), named(linkPatterns))
-@attached(extension, conformances: Route)
+@attached(extension, conformances: Route, LinkableRoute)
 public macro RouteMap() = #externalMacro(module: "HostingRouterMacros", type: "RouteMapMacro")
 
 /// The view a `@RouteMap` case opens, and optionally its link pattern and how it opens.

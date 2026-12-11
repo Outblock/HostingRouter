@@ -9,6 +9,7 @@ struct PageOptions: Equatable {
     var swipeBack: Bool?
     var fullSwipeBack: Bool?
     var statusBar: UIStatusBarStyle?
+    var tabBarHidden: Bool?
 
     /// Inner settings win over outer ones.
     mutating func merge(_ other: PageOptions) {
@@ -17,6 +18,7 @@ struct PageOptions: Equatable {
         swipeBack = other.swipeBack ?? swipeBack
         fullSwipeBack = other.fullSwipeBack ?? fullSwipeBack
         statusBar = other.statusBar ?? statusBar
+        tabBarHidden = other.tabBarHidden ?? tabBarHidden
     }
 }
 
@@ -48,6 +50,11 @@ extension View {
     /// The status bar style while this page is on top.
     public func routeStatusBar(_ style: UIStatusBarStyle) -> some View {
         pageOptions(PageOptions(statusBar: style))
+    }
+
+    /// Hides the tab bar while this page is on top (default: shown). Only pages in a `RouterTabs` tab have one.
+    public func routeTabBar(_ bar: RouteBar) -> some View {
+        pageOptions(PageOptions(tabBarHidden: bar == .hidden))
     }
 
     /// Adds to what the view's children set rather than replacing it (`preference(key:value:)` would), so

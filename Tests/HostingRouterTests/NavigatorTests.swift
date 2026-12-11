@@ -123,3 +123,83 @@ struct PathTests {
     }
 }
 #endif
+
+#if canImport(UIKit)
+@MainActor @Suite struct TabTests {
+    let id = UUID()
+
+    private func makeTabs() -> TabNavigator {
+        TabNavigator(selection: 1) {
+            RouterTab("Home", systemImage: "house") { HomeView() }
+            RouterTab("Me", systemImage: "person") { HomeView() }
+        }
+    }
+
+    @Test func eachTabHasItsOwnStack() {
+        let tabs = makeTabs()
+        #expect(tabs.selection == 1)
+        tabs.tabs[0].route(to: AppRoute.home, animated: false)
+        #expect(tabs.tabs[0].stack.count == 1)
+        #expect(tabs.tabs[1].stack.isEmpty)
+        #expect(tabs.tabs.allSatisfy { $0.tabs === tabs })
+        let controller = tabs.rootViewController as! UITabBarController
+        #expect(controller.viewControllers?.count == 2)
+        #expect(controller.selectedIndex == 1)
+        #expect(controller.viewControllers?[0].tabBarItem.title == "Home")
+    }
+
+    @Test func selectSwitchesAndCanPop() {
+        let tabs = makeTabs()
+        tabs.tabs[0].setStack([AppRoute.home, AppRoute.profile(id: id)], animated: false)
+        tabs.select(0)
+        #expect((tabs.rootViewController as! UITabBarController).selectedIndex == 0)
+        #expect(tabs.top === tabs.tabs[0])
+        #expect(tabs.tabs[0].stack.count == 2)
+        tabs.select(0, popToRoot: true)
+        #expect(tabs.tabs[0].stack.isEmpty)
+    }
+
+    @Test func linksOpenOnTheSelectedTab() {
+        let tabs = makeTabs()
+        tabs.onOpenURL(AppRoute.init(url:))
+        #expect(tabs.tabs[0].open(URL(string: "myapp://home")!, animated: false), "any tab's navigator takes the shared handlers")
+        #expect(tabs.tabs[1].stack.count == 1, "and opens on the selected tab")
+        #expect(tabs.tabs[0].stack.isEmpty)
+    }
+}
+
+@MainActor @Suite struct RestorationTests {
+    let id = UUID()
+
+    @Test func savesStacksAsLinksAndStopsAtThePageWithout() {
+        let navigator = Navigator { HomeView() }
+        let restoration = Restoration(AppRoute.self, key: "test")
+        navigator.setStack([AppRoute.home, AppRoute.profile(id: id)], animated: false)
+        #expect(navigator.savedChain(restoration) == [["home", "u/\(id.uuidString.lowercased())"]])
+        navigator.push(animated: false) { Text("plain") }
+        navigator.push(AppRoute.home, animated: false)
+        #expect(navigator.savedChain(restoration) == [["home", "u/\(id.uuidString.lowercased())"]], "a page without a link ends it")
+    }
+
+    @Test func restoresTheStack() async {
+        let restoration = Restoration(AppRoute.self, key: "test")
+        let navigator = Navigator { HomeView() }
+        await navigator.restoreChain([["home", "search?page=2&q=hi"]], restoration)
+        let routes = navigator.routes.compactMap { $0 as? AppRoute }
+        #expect(routes.map(\.kind) == [.home, .search])
+        guard case .search(let q, let page) = routes.last else { Issue.record("not search"); return }
+        #expect(q == "hi" && page == 2)
+    }
+
+    @Test func tabsSaveTheirSelection() {
+        let tabs = TabNavigator {
+            RouterTab("Home", systemImage: "house") { HomeView() }
+            RouterTab("Me", systemImage: "person") { HomeView() }
+        }
+        tabs.select(1)
+        tabs.tabs[1].route(to: AppRoute.home, animated: false)
+        let state = RestorationHost.tabs(tabs).snapshot(Restoration(AppRoute.self, key: "test"))
+        #expect(state == SavedState(selection: 1, tabs: [[[]], [["home"]]]))
+    }
+}
+#endif

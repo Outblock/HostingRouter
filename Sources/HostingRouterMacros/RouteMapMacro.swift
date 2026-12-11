@@ -46,8 +46,13 @@ public struct RouteMapMacro: MemberMacro, ExtensionMacro {
     public static func expansion(of node: AttributeSyntax, attachedTo declaration: some DeclGroupSyntax,
                                  providingExtensionsOf type: some TypeSyntaxProtocol, conformingTo protocols: [TypeSyntax],
                                  in context: some MacroExpansionContext) throws -> [ExtensionDeclSyntax] {
-        guard declaration.is(EnumDeclSyntax.self) else { return [] }
-        return [try ExtensionDeclSyntax("extension \(type.trimmed): HostingRouter.Route {}")]
+        guard let enumDecl = declaration.as(EnumDeclSyntax.self) else { return [] }
+        // Pages with links make it a LinkableRoute too: what state restoration saves.
+        // (Only when the links are valid: otherwise the member macro writes no init?(url:) to conform with.)
+        let linkedPages = ((try? pageCases(of: enumDecl)) ?? []).filter { $0.path != nil }
+        let linked = !linkedPages.isEmpty && linkedPages.allSatisfy { (try? check($0)) != nil }
+        let conformances = linked ? "HostingRouter.Route, HostingRouter.LinkableRoute" : "HostingRouter.Route"
+        return [try ExtensionDeclSyntax("extension \(type.trimmed): \(raw: conformances) {}")]
     }
 
     public static func expansion(of node: AttributeSyntax, providingMembersOf declaration: some DeclGroupSyntax,

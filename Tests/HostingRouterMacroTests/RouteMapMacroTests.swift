@@ -80,7 +80,7 @@ final class RouteMapMacroTests: XCTestCase {
                 }
             }
 
-            extension AppRoute: HostingRouter.Route {
+            extension AppRoute: HostingRouter.Route, HostingRouter.LinkableRoute {
             }
             """,
             macros: macros

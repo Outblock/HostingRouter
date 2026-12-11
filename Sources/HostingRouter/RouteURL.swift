@@ -93,3 +93,12 @@ public enum RouteURL {
         return path + "?" + (components.percentEncodedQuery ?? "")
     }
 }
+
+/// A route that can be written as a link and read back: what `restoresState` saves. `@RouteMap` adds it when any page
+/// has a `path:`.
+public protocol LinkableRoute: Route {
+    /// The page a link opens; nil when none matches.
+    init?(url: URL)
+    /// This page's link path (`u/42`); nil for a page without one.
+    var linkPath: String? { get }
+}

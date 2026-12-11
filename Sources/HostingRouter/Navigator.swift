@@ -32,15 +32,23 @@ public final class Navigator {
     public var top: Navigator { presented?.top ?? self }
     /// The root of the presentation chain.
     public var root: Navigator { parent?.root ?? self }
+    /// The tabs this stack is one of (from any page, a sheet's included); nil outside `RouterTabs`.
+    public var tabs: TabNavigator? { root.tabOwner }
+    @ObservationIgnored weak var tabOwner: TabNavigator?
 
     @ObservationIgnored let shared: Shared
     @ObservationIgnored private(set) var controller: RouterNavigationController?
 
     /// A navigator whose first page is `root`. Show it with `RouterStack(navigator)` or `rootViewController`.
     /// The first one made becomes `Router.main`.
-    public init<Root: View>(@ViewBuilder root: () -> Root) {
-        shared = Shared()
-        install(RouterNavigationController(), root: AnyView(root()))
+    public convenience init<Root: View>(@ViewBuilder root: () -> Root) {
+        self.init(shared: Shared(), root: AnyView(root()))
+    }
+
+    /// A root navigator on a chain's `shared` (the tabs of a `TabNavigator` share one).
+    init(shared: Shared, root: AnyView) {
+        self.shared = shared
+        install(RouterNavigationController(), root: root)
         if Router.main == nil { Router.main = self }
     }
 
@@ -199,13 +207,15 @@ public final class Navigator {
 
     // MARK: Links
 
-    /// Opens a link with the `onOpenURL` handlers, on the navigator on screen. False when no handler took it.
+    /// Opens a link with the `onOpenURL` handlers, on the navigator on screen (in the selected tab, under tabs).
+    /// False when no handler took it.
     @discardableResult
     public func open(_ url: URL, animated: Bool = true) -> Bool {
         for handler in root.shared.linkHandlers {
             guard let routes = handler(url) else { continue }
+            let target = tabs?.top ?? top
             for (index, route) in routes.enumerated() {
-                top.route(to: route, animated: animated && index == routes.count - 1)
+                target.route(to: route, animated: animated && index == routes.count - 1)
             }
             return true
         }
@@ -340,11 +350,17 @@ extension EnvironmentValues {
 public enum Router {
     /// The app's root navigator: the first one made, unless set.
     public static var main: Navigator?
+    /// The app's tabs: the first `TabNavigator` made, unless set. When there are tabs, `Router` acts on the selected one.
+    public static var tabs: TabNavigator?
 
     private static var top: Navigator? {
+        if let tabs { return tabs.top }
         guard let main else { assertionFailure("HostingRouter: no navigator yet (Router.main)"); return nil }
         return main.top
     }
+
+    /// Switches tab (`popToRoot` also pops that tab's stack).
+    public static func select(tab index: Int, popToRoot: Bool = false) { tabs?.select(index, popToRoot: popToRoot) }
 
     public static func route(to route: some Route, animated: Bool = true) { top?.route(to: route, animated: animated) }
     public static func push(_ route: some Route, animated: Bool = true) { top?.push(route, animated: animated) }
@@ -352,7 +368,9 @@ public enum Router {
     public static func popToRoot(animated: Bool = true) { top?.popToRoot(animated: animated) }
     /// Closes the sheet or full-screen stack on screen.
     public static func dismiss(animated: Bool = true) { top?.dismiss(animated: animated) }
-    @discardableResult public static func open(_ url: URL, animated: Bool = true) -> Bool { main?.open(url, animated: animated) ?? false }
+    @discardableResult public static func open(_ url: URL, animated: Bool = true) -> Bool {
+        (tabs?.selected ?? main)?.open(url, animated: animated) ?? false
+    }
 }
 
 extension SheetDetent {

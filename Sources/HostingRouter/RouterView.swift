@@ -16,6 +16,7 @@ import UIKit
 /// ```
 public struct RouterView<Root: View>: View {
     @State private var navigator: Navigator
+    var restoration: Restoration?
 
     public init(@ViewBuilder root: () -> Root) {
         _navigator = State(initialValue: Navigator(root: root))
@@ -30,6 +31,7 @@ public struct RouterView<Root: View>: View {
         RouterStack(navigator)
             .ignoresSafeArea()
             .onOpenURL { navigator.open($0) }
+            .modifier(RestoreState(restoration: restoration, host: .stack(navigator)))
     }
 }
 

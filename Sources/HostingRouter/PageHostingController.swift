@@ -46,6 +46,15 @@ final class PageHostingController: UIHostingController<AnyView> {
         if nav.isNavigationBarHidden != barHidden { nav.setNavigationBarHidden(barHidden, animated: animated) }
         setNeedsStatusBarAppearanceUpdate()
         (nav as? RouterNavigationController)?.updateGestures()
+        if let tabBarController = nav.tabBarController { setTabBar(of: tabBarController, hidden: options.tabBarHidden ?? false, animated: animated) }
+    }
+
+    private func setTabBar(of controller: UITabBarController, hidden: Bool, animated: Bool) {
+        if #available(iOS 18, *) {
+            if controller.isTabBarHidden != hidden { controller.setTabBarHidden(hidden, animated: animated) }
+        } else if controller.tabBar.isHidden != hidden {
+            controller.tabBar.isHidden = hidden
+        }
     }
 
     @MainActor private final class Box { weak var page: PageHostingController? }
