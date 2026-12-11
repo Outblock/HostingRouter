@@ -25,3 +25,22 @@ targets:
         UILaunchScreen: {}
         CFBundleURLTypes:
           - CFBundleURLSchemes: [hostingrouter]
+  HostingRouterExampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: HostingRouterExample
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  HostingRouterExample:
+    build:
+      targets:
+        HostingRouterExample: all
+    test:
+      targets:
+        - HostingRouterExampleUITests

@@ -19,6 +19,7 @@ enum AppRoute {
     @Page(ProfileView.self, path: "u/:name") case profile(name: String)
     @Page(PickerView.self, presentation: .sheet(detents: [.medium, .large], grabber: true)) case picker(onPick: (String) -> Void)
     @Page(SettingsView.self) case settings
+    @Page(ClipsView.self) case clips
 }
 
 /// A view model with no view: `Router` reaches the stack on screen.
@@ -39,6 +40,7 @@ struct InboxView: View {
             Section {
                 Button("Newest chat (from a view model)") { model.openNewest() }
                 RouteLink("Settings", to: AppRoute.settings)
+                RouteLink("Clips", to: AppRoute.clips)
                 Button("Open link hostingrouter://u/ada") { Router.open(URL(string: "hostingrouter://u/ada")!) }
             }
         }
@@ -88,6 +90,7 @@ struct LessonView: View {
             Button { navigator.pop() } label: {
                 Image(systemName: "chevron.left").font(.title2.bold()).foregroundStyle(.white).padding()
             }
+            .accessibilityLabel("Back")
         }
         .routeStatusBar(.lightContent)
     }
@@ -122,5 +125,25 @@ struct SettingsView: View {
         Form { Toggle("Swipe back disabled here", isOn: .constant(true)) }
             .routeTitle("Settings")
             .swipeBack(false)
+    }
+}
+
+/// Sideways content and no system bar: the page keeps its width, and back is a swipe from the edge only.
+struct ClipsView: View {
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                ForEach(1...5, id: \.self) { clip in
+                    Text("Clip \(clip)").font(.largeTitle.bold()).foregroundStyle(.white)
+                        .containerRelativeFrame(.horizontal)
+                        .frame(maxHeight: .infinity)
+                        .background(Color(hue: Double(clip) / 6, saturation: 0.6, brightness: 0.7))
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .ignoresSafeArea()
+        .swipeBack(true, fullWidth: false)
     }
 }

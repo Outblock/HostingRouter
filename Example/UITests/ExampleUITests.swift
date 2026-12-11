@@ -1,0 +1,80 @@
+import XCTest
+
+/// Drives the example app the way a person would: taps, the back button and the back swipe.
+@MainActor
+final class ExampleUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 10))
+    }
+
+    func testLinkInChatPushesOverTheChat() {
+        app.buttons["Group chat 1"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 1"].waitForExistence(timeout: 5))
+
+        app.buttons["Lesson 1"].tap()
+        XCTAssertTrue(app.staticTexts["Lesson 1"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.navigationBars["Chat 1"].exists)
+
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 1"].waitForExistence(timeout: 5), "back lands on the chat, not the inbox")
+    }
+
+    func testBackSwipeFromTheEdge() {
+        app.buttons["Group chat 2"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 2"].waitForExistence(timeout: 5))
+
+        swipeBack(from: 0.01)
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5))
+    }
+
+    /// No system bar and a sideways pager: a swipe in the middle pages, one from the edge goes back.
+    func testEdgeOnlyPageWithoutBar() {
+        app.buttons["Clips"].tap()
+        XCTAssertTrue(app.staticTexts["Clip 1"].waitForExistence(timeout: 5))
+
+        app.swipeLeft()
+        XCTAssertTrue(app.staticTexts["Clip 2"].waitForExistence(timeout: 5))
+        swipeBack(from: 0.5)
+        XCTAssertTrue(app.staticTexts["Clip 1"].waitForExistence(timeout: 5), "a swipe in the middle pages back, it doesn't pop")
+        XCTAssertFalse(app.navigationBars["Inbox"].exists)
+
+        swipeBack(from: 0.01)
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5))
+    }
+
+    func testSwipeBackOff() {
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+
+        swipeBack(from: 0.01)
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.navigationBars["Inbox"].exists)
+    }
+
+    func testSheetHandsBackAValue() {
+        app.buttons["Group chat 1"].tap()
+        app.buttons["Pick a sticker"].tap()
+        XCTAssertTrue(app.navigationBars["Stickers"].waitForExistence(timeout: 5))
+
+        app.buttons["🍋"].tap()
+        XCTAssertTrue(app.staticTexts["You picked 🍋"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Chat 1"].exists)
+    }
+
+    func testLinkOpensItsPage() {
+        app.buttons["Open link hostingrouter://u/ada"].tap()
+        XCTAssertTrue(app.staticTexts["@ada"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["ada"].exists)
+    }
+
+    private func swipeBack(from x: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.05)
+    }
+}
