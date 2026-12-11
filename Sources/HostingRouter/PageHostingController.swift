@@ -114,6 +114,19 @@ final class RouterNavigationController: UINavigationController, UINavigationCont
         return true
     }
 
+    /// A swipe that starts at the edge goes back before a scroll view under it gets it: a sideways pager on its first
+    /// page would otherwise just bounce.
+    func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        guard isBackSwipe(gesture), other.view is UIScrollView, other is UIPanGestureRecognizer else { return false }
+        return touchDown <= Self.edgeWidth
+    }
+
+    private func isBackSwipe(_ gesture: UIGestureRecognizer) -> Bool {
+        if gesture === interactivePopGestureRecognizer { return true }
+        if #available(iOS 26, *) { return gesture === interactiveContentPopGestureRecognizer }
+        return false
+    }
+
     /// How far in from the leading edge a back swipe may start on a page without `fullWidth`.
     static let edgeWidth: CGFloat = 24
 
