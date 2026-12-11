@@ -47,8 +47,64 @@ lesson, a push notification while a sheet is up, a zoom out of a card. Apps end 
 them, and the animation goes missing on the way. A `UINavigationController` already does all of that; this package
 puts SwiftUI pages on it with as little code per page as possible.
 
-It grew out of the router in [Flow Wallet](https://github.com/Outblock/FRW-iOS) (`RouteMap` + `Router.route(to:)`),
-which ran a 100-page wallet for three years.
+## Common moves
+
+| Push, pop, back swipe | A sheet with its own stack | Pop to a page, clear the stack | Links from anywhere |
+|:-:|:-:|:-:|:-:|
+| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) | ![](docs/media/links.gif) |
+
+### Push and pop
+
+A link in a chat pushes the lesson on top of the chat, so back returns to the chat. Back works from the bar, from
+code, and from the edge swipe, with or without the system bar.
+
+```swift
+RouteLink("Group chat 1", to: AppRoute.chat(id: 1))       // in a view
+navigator.route(to: AppRoute.lesson(id: 1))               // @Environment(\.navigator)
+navigator.pop()
+```
+
+`.zoom(source:)` pushes out of the view marked `.navigationSource(_:)` and shrinks back into it on pop.
+
+### Nested stacks
+
+A `.sheet` or `.fullScreen` route opens with a stack of its own. Pages pushed inside it stay inside it, `pop()`
+walks back within it, and `dismiss()` from any depth closes the whole sheet.
+
+```swift
+@Page(ComposeView.self, presentation: .sheet()) case compose
+@Page(AudienceView.self) case audience
+
+// in ComposeView
+RouteLink("Audience", to: AppRoute.audience)              // pushes inside the sheet
+// in AudienceView
+Button("Friends") { navigator.pop() }                     // back to New post, sheet stays
+Button("Post now") { navigator.dismiss() }                // closes the sheet and everything in it
+```
+
+### Pop to a page, pop to root, clear the stack
+
+```swift
+navigator.popTo { if case .signUp(step: 1)? = $0 as? AppRoute { true } else { false } }
+navigator.popTo(route)                                    // when the route type is Equatable
+navigator.popToRoot()
+
+// Finishing a flow: the stack becomes root + welcome, so back skips the sign-up pages.
+@Page(WelcomeView.self, presentation: .replaceStack) case welcome
+navigator.route(to: AppRoute.welcome)
+
+navigator.setStack([AppRoute.chat(id: 1), AppRoute.lesson(id: 1)])   // any stack in one animation
+```
+
+### Links and code outside views
+
+`Router` acts on whatever stack is on screen, including one inside a sheet, so a push notification or a view model
+doesn't need to know what's showing.
+
+```swift
+Router.route(to: AppRoute.chat(id: 1))
+Router.open(URL(string: "myapp://u/ada")!)               // matched against the @Page paths
+```
 
 ## Routes
 
@@ -153,14 +209,9 @@ navigator.wrapPages { page in page.environment(store).tint(.orange) }
 
 `navigator.stack` is `@Observable` and follows the back swipe, so tests and views can read it.
 
-## Example app
-
-[`Example/`](Example) is a small app with every presentation: a chat whose lesson link pushes over it, a zoom, a
-sheet that hands a value back, a link, a page with the back swipe off and one with a sideways pager. Open
-`Example/HostingRouterExample.xcodeproj` and run. Its UI tests tap and swipe through those pages.
-
-`scripts/test.sh` runs everything: the package on macOS (macro tests included), the package on an iOS simulator, and
-the example's UI tests. `scripts/test.sh macos|ios|example` runs one part; `SIMULATOR="iPhone 17"` picks the device.
+The recordings above come from [`Example/`](Example), whose UI tests check every move in them.
+`scripts/test.sh` runs all tests (`macos`, `ios` or `example` for one part; `SIMULATOR="iPhone 17"` picks the device),
+and `scripts/record-demos.py` re-records the GIFs.
 
 ## Requirements
 

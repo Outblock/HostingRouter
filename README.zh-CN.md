@@ -42,7 +42,61 @@ Swift Package Manager：在 Xcode 里选 File › Add Package Dependencies…，
 
 SwiftUI 的 `NavigationStack` 平时够用，可一旦链接要叠在当前画面之上打开，就不好办了：聊天里点开一节课、sheet 还开着时来了推送、从卡片 zoom 出去。很多 app 最后只能先关掉一层再重新打开，动画也在这个过程中丢了。`UINavigationController` 本来就能做好这些事；这个包让 SwiftUI 页面跑在它上面，并让每个页面要写的代码尽量少。
 
-它来自 [Flow Wallet](https://github.com/Outblock/FRW-iOS) 里的路由（`RouteMap` + `Router.route(to:)`），那套路由支撑了一个 100 多个页面的钱包三年。
+## 常见操作
+
+| push、pop、返回手势 | 自带导航栈的 sheet | 回到某一页、清空栈 | 从任何地方打开链接 |
+|:-:|:-:|:-:|:-:|
+| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) | ![](docs/media/links.gif) |
+
+### push 和 pop
+
+聊天里的链接把课程页 push 到聊天之上，返回就回到聊天。导航栏返回、代码里 `pop()`、边缘返回手势都可以，有没有系统导航栏都行。
+
+```swift
+RouteLink("Group chat 1", to: AppRoute.chat(id: 1))       // 在 view 里
+navigator.route(to: AppRoute.lesson(id: 1))               // @Environment(\.navigator)
+navigator.pop()
+```
+
+`.zoom(source:)` 从标了 `.navigationSource(_:)` 的 view 放大推入，pop 时缩回去。
+
+### 嵌套导航栈
+
+`.sheet` 或 `.fullScreen` 路由打开时自带一个导航栈。在里面 push 的页面留在里面，`pop()` 在里面往回走，在任意深度 `dismiss()` 会关掉整个 sheet。
+
+```swift
+@Page(ComposeView.self, presentation: .sheet()) case compose
+@Page(AudienceView.self) case audience
+
+// ComposeView 里
+RouteLink("Audience", to: AppRoute.audience)              // 在 sheet 里 push
+// AudienceView 里
+Button("Friends") { navigator.pop() }                     // 回到 New post，sheet 还在
+Button("Post now") { navigator.dismiss() }                // 关掉 sheet 和里面所有页面
+```
+
+### 回到某一页、回到根页面、清空栈
+
+```swift
+navigator.popTo { if case .signUp(step: 1)? = $0 as? AppRoute { true } else { false } }
+navigator.popTo(route)                                    // 路由类型是 Equatable 时
+navigator.popToRoot()
+
+// 完成一个流程：栈变成 根页面 + welcome，返回时跳过注册的几页。
+@Page(WelcomeView.self, presentation: .replaceStack) case welcome
+navigator.route(to: AppRoute.welcome)
+
+navigator.setStack([AppRoute.chat(id: 1), AppRoute.lesson(id: 1)])   // 一次动画换成任意栈
+```
+
+### 链接，以及 view 之外的代码
+
+`Router` 作用于屏幕上当前的那个栈，包括 sheet 里的栈，所以推送通知或 view model 不需要知道现在显示的是什么。
+
+```swift
+Router.route(to: AppRoute.chat(id: 1))
+Router.open(URL(string: "myapp://u/ada")!)               // 按 @Page 的 path 匹配
+```
 
 ## 路由
 
@@ -137,11 +191,7 @@ navigator.wrapPages { page in page.environment(store).tint(.orange) }
 
 `navigator.stack` 是 `@Observable` 的，会跟着返回手势更新，测试和 view 都能读。
 
-## 示例 app
-
-[`Example/`](Example) 是一个小 app，覆盖所有打开方式：聊天里的课程链接 push 到聊天之上、zoom、把值传回来的 sheet、链接、关闭返回手势的页面、带横向翻页的页面。打开 `Example/HostingRouterExample.xcodeproj` 直接运行。它的 UI 测试会点击、滑动走过这些页面。
-
-`scripts/test.sh` 跑全部测试：macOS 上的包测试（含宏测试）、iOS 模拟器上的包测试、示例 app 的 UI 测试。`scripts/test.sh macos|ios|example` 只跑其中一部分；`SIMULATOR="iPhone 17"` 指定设备。
+上面的录屏来自 [`Example/`](Example)，它的 UI 测试检查了录屏里的每个操作。`scripts/test.sh` 跑全部测试（`macos`、`ios` 或 `example` 只跑一部分；`SIMULATOR="iPhone 17"` 指定设备），`scripts/record-demos.py` 重新录制 GIF。
 
 ## 系统要求
 
