@@ -31,23 +31,33 @@ public enum RouteBar: Sendable { case hidden, visible }
 extension View {
     /// Shows or hides the system navigation bar on this page (default: `Navigator.barHiddenByDefault`).
     public func routeBar(_ bar: RouteBar) -> some View {
-        preference(key: PageOptionsKey.self, value: PageOptions(barHidden: bar == .hidden))
+        pageOptions(PageOptions(barHidden: bar == .hidden))
     }
 
     /// The title in the system navigation bar; shows the bar.
     public func routeTitle(_ title: String) -> some View {
-        preference(key: PageOptionsKey.self, value: PageOptions(barHidden: false, title: title))
+        pageOptions(PageOptions(barHidden: false, title: title))
     }
 
     /// Lets the back swipe close this page (default on). `fullWidth` false keeps only the edge swipe on iOS 26, for
     /// pages whose content swipes sideways.
     public func swipeBack(_ enabled: Bool, fullWidth: Bool = true) -> some View {
-        preference(key: PageOptionsKey.self, value: PageOptions(swipeBack: enabled, fullSwipeBack: fullWidth))
+        pageOptions(PageOptions(swipeBack: enabled, fullSwipeBack: fullWidth))
     }
 
     /// The status bar style while this page is on top.
     public func routeStatusBar(_ style: UIStatusBarStyle) -> some View {
-        preference(key: PageOptionsKey.self, value: PageOptions(statusBar: style))
+        pageOptions(PageOptions(statusBar: style))
+    }
+
+    /// Adds to what the view's children set rather than replacing it (`preference(key:value:)` would), so
+    /// `.routeTitle("Settings").swipeBack(false)` keeps the title. Inner settings still win.
+    private func pageOptions(_ outer: PageOptions) -> some View {
+        transformPreference(PageOptionsKey.self) { inner in
+            var options = outer
+            options.merge(inner)
+            inner = options
+        }
     }
 
     /// Marks this view as where `.zoom(source: id)` pages zoom out of and back into.
