@@ -110,6 +110,20 @@ struct PathTests {
         #expect(navigator.rootViewController.view.backgroundColor == .clear)
     }
 
+    @Test func overFullScreenIsSeeThrough() throws {
+        let navigator = Navigator { Text("root") }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = navigator.rootViewController
+        window.makeKeyAndVisible()
+        navigator.route(to: OverlayRoute(), animated: false)
+        let presented = try #require(navigator.presented)
+        let controller = presented.rootViewController
+        #expect(controller.modalPresentationStyle == .overFullScreen)
+        #expect(controller.view.backgroundColor == .clear)
+        #expect((controller as? UINavigationController)?.viewControllers.first?.view.backgroundColor == .clear)
+        presented.dismiss(animated: false)
+    }
+
     @Test func wrapsPages() {
         let navigator = Navigator { Text("root") }
         var wrapped = 0
@@ -201,5 +215,9 @@ struct PathTests {
         let state = RestorationHost.tabs(tabs).snapshot(Restoration(AppRoute.self, key: "test"))
         #expect(state == SavedState(selection: 1, tabs: [[[]], [["home"]]]))
     }
+}
+private struct OverlayRoute: Route {
+    var page: some View { Text("over") }
+    var presentation: RoutePresentation { .overFullScreen }
 }
 #endif
