@@ -54,13 +54,44 @@ extension RouterView {
 }
 
 /// A navigator's stack as a SwiftUI view. `RouterView` is this plus the setup.
-public struct RouterStack: UIViewControllerRepresentable {
+public struct RouterStack: View {
     let navigator: Navigator
 
     public init(_ navigator: Navigator) { self.navigator = navigator }
 
-    public func makeUIViewController(context: Context) -> UIViewController { navigator.rootViewController }
-    public func updateUIViewController(_ controller: UIViewController, context: Context) {}
+    public var body: some View {
+        StackController(navigator: navigator)
+            // An overlay stack with nothing pushed is see-through: touches go to what is under it.
+            .allowsHitTesting(!navigator.isOverlay || !navigator.stack.isEmpty || navigator.presented != nil)
+    }
+
+    /// The stack follows `path` (the routes above the root, bottom first), and `path` follows the back swipe and the
+    /// back button. Like `NavigationStack(path:)`: change the array to navigate. `animated` is asked on each change.
+    public func path<R: Route & Equatable>(_ path: Binding<[R]>, animated: @escaping @MainActor () -> Bool = { true }) -> some View {
+        modifier(PathBinding(navigator: navigator, path: path, animated: animated))
+    }
+}
+
+private struct StackController: UIViewControllerRepresentable {
+    let navigator: Navigator
+    func makeUIViewController(context: Context) -> UIViewController { navigator.rootViewController }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+private struct PathBinding<R: Route & Equatable>: ViewModifier {
+    let navigator: Navigator
+    @Binding var path: [R]
+    let animated: @MainActor () -> Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { navigator.setStack(path, animated: false) }
+            .onChange(of: path) { navigator.setStack(path, animated: animated()) }
+            .onChange(of: navigator.stack) {
+                let routes = navigator.routes.compactMap { $0 as? R }
+                if routes != path { path = routes }
+            }
+    }
 }
 
 /// A button that opens a route: `RouteLink(to: Wallet.receive) { Text("Receive") }`.

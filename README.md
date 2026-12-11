@@ -97,6 +97,28 @@ Pages hide the system bar by default (most apps that need this draw their own). 
 
 `RouterView { … }.barsVisibleByDefault()` flips the default.
 
+## State-driven stacks and existing apps
+
+An array can drive the stack, like `NavigationStack(path:)`. Pages that stay keep their state; the back swipe writes
+the array back:
+
+```swift
+@State private var path: [ChatRoute] = []
+let navigator = Navigator()          // no root page of its own: see-through until something is pushed
+
+ZStack {
+    ExistingApp()
+    RouterStack(navigator).path($path)
+}
+```
+
+Each page is a hosting controller of its own, so the environment around `RouterStack` does not reach the pages. Pass on
+what they need once:
+
+```swift
+navigator.wrapPages { page in page.environment(store).tint(.orange) }
+```
+
 ## Testing
 
 ```swift

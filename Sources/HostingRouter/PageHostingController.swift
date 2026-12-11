@@ -17,7 +17,7 @@ final class PageHostingController: UIHostingController<AnyView> {
         self.navigator = navigator
         let box = Box()
         super.init(rootView: AnyView(
-            content
+            PageRoot(content: content, shared: navigator.shared)
                 .environment(\.navigator, navigator)
                 .onPreferenceChange(PageOptionsKey.self) { options in
                     MainActor.assumeIsolated { box.page?.options = options }
@@ -49,6 +49,15 @@ final class PageHostingController: UIHostingController<AnyView> {
     }
 
     @MainActor private final class Box { weak var page: PageHostingController? }
+}
+
+/// A page's view, in what `Navigator.wrapPages` gave.
+private struct PageRoot: View {
+    let content: AnyView
+    let shared: Shared
+    var body: some View {
+        if let wrap = shared.wrap { wrap(content) } else { content }
+    }
 }
 
 /// The navigation controller of one stack: reports UIKit's own changes (the back swipe, a swipe-down dismiss) to its

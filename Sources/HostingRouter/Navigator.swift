@@ -44,6 +44,18 @@ public final class Navigator {
         if Router.main == nil { Router.main = self }
     }
 
+    /// A navigator with nothing of its own at the bottom, for a stack drawn over the rest of the app: its root page is
+    /// see-through, and while nothing is pushed `RouterStack` lets touches through to what is under it.
+    public convenience init() {
+        self.init { Color.clear }
+        isOverlay = true
+        controller?.view.backgroundColor = .clear
+        controller?.viewControllers.first?.view.backgroundColor = .clear
+    }
+
+    /// Made with `init()`: the root page is see-through.
+    @ObservationIgnored public private(set) var isOverlay = false
+
     private init(shared: Shared, parent: Navigator?) {
         self.shared = shared
         self.parent = parent
@@ -65,6 +77,13 @@ public final class Navigator {
     public var barHiddenByDefault: Bool {
         get { shared.barHiddenByDefault }
         set { shared.barHiddenByDefault = newValue }
+    }
+
+    /// Wraps every page in `wrap`. Each page is a hosting controller of its own, so SwiftUI does not carry the
+    /// environment of the view around `RouterStack` into it: pass on what pages need here (environment values, tint,
+    /// color scheme). Shared by the whole presentation chain.
+    public func wrapPages<V: View>(_ wrap: @escaping @MainActor (AnyView) -> V) {
+        shared.wrap = { AnyView(wrap($0)) }
     }
 
     /// Turns a link into the routes it opens; return nil when it isn't yours. Handlers run newest first.
@@ -117,6 +136,22 @@ public final class Navigator {
     /// Everything above the root becomes these routes' pages, in one animation (each pushed whatever its presentation).
     public func setStack(_ routes: [any Route], animated: Bool = true) {
         replaceStack(with: routes.map { (AnyView($0.page), $0) }, animated: animated)
+    }
+
+    /// The pages above the root become `routes`. Pages already there for the same routes, bottom up, stay as they are
+    /// (with their state); UIKit animates the change as a push or a pop. This is what `RouterStack.path` uses.
+    public func setStack<R: Route & Equatable>(_ routes: [R], animated: Bool = true) {
+        guard let controller = live() else { return }
+        let current = Array(controller.viewControllers.dropFirst())
+        var keep = 0
+        while keep < current.count, keep < routes.count,
+              let route = (current[keep] as? PageHostingController)?.entry?.route as? R, route == routes[keep] {
+            keep += 1
+        }
+        guard keep < current.count || keep < routes.count else { return }
+        let built = routes[keep...].map { makePage(AnyView($0.page), entry: Entry(id: UUID(), route: $0)) }
+        controller.setViewControllers(Array(controller.viewControllers.prefix(1)) + current.prefix(keep) + built, animated: animated)
+        sync()
     }
 
     // MARK: Going back
@@ -262,11 +297,13 @@ public final class Navigator {
 }
 
 /// What a presentation chain shares: link handlers, zoom sources, defaults.
-@MainActor
+@MainActor @Observable
 final class Shared {
-    var linkHandlers: [@MainActor (URL) -> [any Route]?] = []
-    var barHiddenByDefault = true
-    let sources = SourceViews()
+    @ObservationIgnored var linkHandlers: [@MainActor (URL) -> [any Route]?] = []
+    @ObservationIgnored var barHiddenByDefault = true
+    @ObservationIgnored let sources = SourceViews()
+    /// `Navigator.wrapPages`.
+    var wrap: (@MainActor (AnyView) -> AnyView)?
 }
 
 /// The views `.navigationSource` marks, for zoom transitions.

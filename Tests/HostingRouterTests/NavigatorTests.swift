@@ -82,3 +82,44 @@ enum Done: Route {
     var presentation: RoutePresentation { .replaceStack }
 }
 #endif
+
+#if canImport(UIKit)
+@MainActor
+struct PathTests {
+    enum Page: Route, Equatable {
+        case a, b, c
+        var page: some View { Text("page") }
+    }
+
+    @Test func keepsPagesThatStay() {
+        let navigator = Navigator { Text("root") }
+        navigator.setStack([Page.a, .b], animated: false)
+        let first = navigator.stack
+        navigator.setStack([Page.a, .b, .c], animated: false)
+        #expect(Array(navigator.stack.prefix(2)) == first)
+        navigator.setStack([Page.a, .c], animated: false)
+        #expect(navigator.stack.first == first.first)
+        #expect(navigator.routes.compactMap { $0 as? Page } == [.a, .c])
+        navigator.setStack([Page](), animated: false)
+        #expect(navigator.stack.isEmpty)
+    }
+
+    @Test func overlayRootIsClear() {
+        let navigator = Navigator()
+        #expect(navigator.isOverlay)
+        #expect(navigator.rootViewController.view.backgroundColor == .clear)
+    }
+
+    @Test func wrapsPages() {
+        let navigator = Navigator { Text("root") }
+        var wrapped = 0
+        navigator.wrapPages { page in wrapped += 1; return page.tint(.red) }
+        navigator.push(Page.a, animated: false)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = navigator.rootViewController
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        #expect(wrapped > 0)
+    }
+}
+#endif
