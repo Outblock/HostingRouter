@@ -44,9 +44,11 @@ SwiftUI 的 `NavigationStack` 平时够用，可一旦链接要叠在当前画�
 
 ## 常见操作
 
-| push、pop、返回手势 | 自带导航栈的 sheet | 回到某一页、清空栈 | 从任何地方打开链接 |
-|:-:|:-:|:-:|:-:|
-| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) | ![](docs/media/links.gif) |
+| push、pop、返回手势 | 自带导航栈的 sheet | 回到某一页、清空栈 |
+|:-:|:-:|:-:|
+| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) |
+| **从任何地方打开链接** | **tab，每个 tab 一个栈** | |
+| ![](docs/media/links.gif) | ![](docs/media/tabs.gif) | |
 
 ### push 和 pop
 
@@ -97,6 +99,33 @@ navigator.setStack([AppRoute.chat(id: 1), AppRoute.lesson(id: 1)])   // 一次�
 Router.route(to: AppRoute.chat(id: 1))
 Router.open(URL(string: "myapp://u/ada")!)               // 按 @Page 的 path 匹配
 ```
+
+### Tab
+
+`RouterTabs` 就是 `UITabBarController`，每个 tab 是一个有自己导航栈的 `Navigator`。切换 tab 时各自的栈都保留；再点一下当前 tab 回到它的根页面；`Router`、链接和 sheet 都作用在当前选中的 tab 上。
+
+```swift
+RouterTabs {
+    RouterTab("Inbox", systemImage: "tray") { InboxView() }
+    RouterTab("Profile", systemImage: "person") { ProfileView(name: "you") }
+}
+.onOpenURL(AppRoute.init(url:))
+
+navigator.tabs?.select(1)                                 // 页面里；任何地方用 Router.select(tab: 1)
+navigator.tabs?.setBadge("3", at: 0)
+.routeTabBar(.hidden)                                     // 需要整块屏幕的页面
+```
+
+### 状态恢复
+
+一行代码，app 在后台被系统关掉后再打开，会回到原来的位置：选中的 tab、每个 tab 的栈，以及 sheet 和里面的页面。
+
+```swift
+RouterTabs { … }                                          // 或 RouterView { … }
+    .restoresState(AppRoute.self)
+```
+
+每个页面按它的链接保存（`@SceneStorage`），所以能恢复的是有 `path:` 的页面；栈恢复到第一个没有 `path:` 的页面为止。只要路由类型里有一个带 `path:` 的页面，它就是 `LinkableRoute`，状态恢复只需要这个。和 iOS 所有的状态恢复一样，用户在多任务里把 app 划掉后不会恢复。
 
 ## 路由
 
@@ -201,7 +230,7 @@ iOS 17+。zoom 转场需要 iOS 18，更早的系统上是普通 push。全宽�
 
 0.1：已用于 [Salty Lemon](https://saltylemon.app)。1.0 之前 API 可能还会变。
 
-暂不支持：tab bar、状态恢复。
+暂不支持：分栏视图（iPad 侧边栏）。
 
 ## 许可证
 

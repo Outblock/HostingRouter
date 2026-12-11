@@ -49,9 +49,11 @@ puts SwiftUI pages on it with as little code per page as possible.
 
 ## Common moves
 
-| Push, pop, back swipe | A sheet with its own stack | Pop to a page, clear the stack | Links from anywhere |
-|:-:|:-:|:-:|:-:|
-| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) | ![](docs/media/links.gif) |
+| Push, pop, back swipe | A sheet with its own stack | Pop to a page, clear the stack |
+|:-:|:-:|:-:|
+| ![](docs/media/push-pop.gif) | ![](docs/media/sheet-stack.gif) | ![](docs/media/clear-stack.gif) |
+| **Links from anywhere** | **Tabs, a stack each** | |
+| ![](docs/media/links.gif) | ![](docs/media/tabs.gif) | |
 
 ### Push and pop
 
@@ -105,6 +107,37 @@ doesn't need to know what's showing.
 Router.route(to: AppRoute.chat(id: 1))
 Router.open(URL(string: "myapp://u/ada")!)               // matched against the @Page paths
 ```
+
+### Tabs
+
+`RouterTabs` is a `UITabBarController`; each tab is a `Navigator` with its own stack. Switching tabs keeps each
+stack, tapping the selected tab pops it to its root, and `Router`, links and sheets act on the selected tab.
+
+```swift
+RouterTabs {
+    RouterTab("Inbox", systemImage: "tray") { InboxView() }
+    RouterTab("Profile", systemImage: "person") { ProfileView(name: "you") }
+}
+.onOpenURL(AppRoute.init(url:))
+
+navigator.tabs?.select(1)                                 // from a page; Router.select(tab: 1) from anywhere
+navigator.tabs?.setBadge("3", at: 0)
+.routeTabBar(.hidden)                                     // on a page that wants the whole screen
+```
+
+### State restoration
+
+One line brings the app back where it was after iOS closed it in the background: the selected tab, each tab's
+stack, and a sheet with the pages in it.
+
+```swift
+RouterTabs { … }                                          // or RouterView { … }
+    .restoresState(AppRoute.self)
+```
+
+Each page is saved as its link (`@SceneStorage`), so the pages that come back are the ones with a `path:`; a stack
+stops at the first page without one. A route type with any `path:` page is a `LinkableRoute`, which is all
+restoration needs. Like all iOS state restoration, it doesn't come back after the user swipes the app away.
 
 ## Routes
 
@@ -221,7 +254,7 @@ iOS 17+. Zoom transitions need iOS 18; before that they are plain pushes. The fu
 
 0.1: used in [Salty Lemon](https://saltylemon.app). The API may still change before 1.0.
 
-Not yet: tab bars, state restoration.
+Not yet: split views (iPad sidebars).
 
 ## License
 
