@@ -1,3 +1,5 @@
+// Macros run on the host, so these tests only build there (`swift test`), not for an iOS simulator.
+#if canImport(HostingRouterMacros)
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 import XCTest
@@ -127,3 +129,4 @@ final class RouteMapMacroTests: XCTestCase {
         )
     }
 }
+#endif

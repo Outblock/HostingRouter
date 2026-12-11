@@ -27,12 +27,12 @@ if [[ "$part" != macos ]]; then
 fi
 
 if [[ "$part" == all || "$part" == ios ]]; then
-  # The macro tests load the compiler plugin, so they run on the host only.
-  xcodebuild -clonedSourcePackagesDirPath "$HOME/Library/Developer/Xcode/SharedSourcePackages/saltylemon" test -scheme HostingRouter -destination "$destination" -only-testing:HostingRouterTests -quiet
+  # The macro tests need the host compiler plugin, so `swift test` runs them; here they would not load.
+  xcodebuild test -scheme HostingRouter -destination "$destination" -only-testing:HostingRouterTests -quiet
 fi
 
 if [[ "$part" == all || "$part" == example ]]; then
   if command -v xcodegen >/dev/null; then (cd Example && xcodegen generate --quiet); fi
-  xcodebuild -clonedSourcePackagesDirPath "$HOME/Library/Developer/Xcode/SharedSourcePackages/saltylemon" test -project Example/HostingRouterExample.xcodeproj -scheme HostingRouterExample \
+  xcodebuild test -project Example/HostingRouterExample.xcodeproj -scheme HostingRouterExample \
     -destination "$destination" -quiet
 fi
