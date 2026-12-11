@@ -1,5 +1,7 @@
 # HostingRouter
 
+English | [中文](README.zh-CN.md)
+
 SwiftUI pages on a real `UINavigationController`. Push, pop, the back swipe, sheets and zoom transitions are
 UIKit's own; your pages stay plain SwiftUI views. One enum is the whole route map, and a macro writes the rest.
 
@@ -27,6 +29,15 @@ navigator.route(to: AppRoute.lesson(id: 7))          // @Environment(\.navigator
 // Anywhere else: a view model, a push handler
 Router.route(to: AppRoute.chat(id: 1))
 Router.open(URL(string: "myapp://chat/1")!)
+```
+
+## Install
+
+Swift Package Manager: in Xcode, File › Add Package Dependencies…, `https://github.com/outblock/HostingRouter`. Or in
+`Package.swift`:
+
+```swift
+.package(url: "https://github.com/outblock/HostingRouter", from: "0.1.0"),
 ```
 
 ## Why
@@ -97,6 +108,9 @@ Pages hide the system bar by default (most apps that need this draw their own). 
 
 `RouterView { … }.barsVisibleByDefault()` flips the default.
 
+The back swipe works with the bar hidden. On iOS 26, `fullWidth: false` keeps it to a swipe that starts within
+24 pt of the leading edge, so a page with its own sideways pager keeps the rest of the width.
+
 ## State-driven stacks and existing apps
 
 An array can drive the stack, like `NavigationStack(path:)`. Pages that stay keep their state; the back swipe writes
@@ -138,6 +152,15 @@ navigator.wrapPages { page in page.environment(store).tint(.orange) }
 ```
 
 `navigator.stack` is `@Observable` and follows the back swipe, so tests and views can read it.
+
+## Example app
+
+[`Example/`](Example) is a small app with every presentation: a chat whose lesson link pushes over it, a zoom, a
+sheet that hands a value back, a link, a page with the back swipe off and one with a sideways pager. Open
+`Example/HostingRouterExample.xcodeproj` and run. Its UI tests tap and swipe through those pages.
+
+`scripts/test.sh` runs everything: the package on macOS (macro tests included), the package on an iOS simulator, and
+the example's UI tests. `scripts/test.sh macos|ios|example` runs one part; `SIMULATOR="iPhone 17"` picks the device.
 
 ## Requirements
 
