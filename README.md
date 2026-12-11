@@ -172,7 +172,7 @@ label, and adds:
 Routes need not be `Hashable`: a case can carry a closure or a view model.
 
 `presentation` is one of `.push`, `.zoom(source:)`, `.sheet(detents:grabber:)`, `.fullScreen`,
-`.zoomFullScreen(source:)`, `.replaceStack`. A sheet or full-screen page gets a stack of its own, so pushes inside
+`.zoomFullScreen(source:)`, `.overFullScreen` (see-through, what's under stays on screen), `.replaceStack`. A sheet or full-screen page gets a stack of its own, so pushes inside
 it stay inside it.
 
 ## Links
