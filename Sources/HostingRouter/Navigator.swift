@@ -122,7 +122,9 @@ public final class Navigator {
         case .zoomFullScreen(let source):
             present(page, route: route, style: .fullScreen(zoomSource: source), animated: animated)
         case .overFullScreen:
-            present(page, route: route, style: .overFullScreen, animated: animated)
+            present(page, route: route, style: .overFullScreen(zoomSource: nil), animated: animated)
+        case .zoomOverFullScreen(let source):
+            present(page, route: route, style: .overFullScreen(zoomSource: source), animated: animated)
         case .replaceStack:
             replaceStack(with: [(page, route)], animated: animated)
         }
@@ -229,7 +231,7 @@ public final class Navigator {
     private enum Style {
         case sheet([SheetDetent], Bool)
         case fullScreen(zoomSource: AnyHashable?)
-        case overFullScreen
+        case overFullScreen(zoomSource: AnyHashable?)
     }
 
     private func install(_ controller: RouterNavigationController, root: AnyView) {
@@ -277,11 +279,12 @@ public final class Navigator {
         case .fullScreen(let source):
             childController.modalPresentationStyle = .fullScreen
             if let source { zoom(childController, from: source) }
-        case .overFullScreen:
+        case .overFullScreen(let source):
             // UIKit keeps the presenting screen in place; clear backgrounds let it show through the page
             childController.modalPresentationStyle = .overFullScreen
             childController.view.backgroundColor = .clear
             childController.viewControllers.first?.view.backgroundColor = .clear
+            if let source { zoom(childController, from: source) }
         }
         presented = child
         controller.present(childController, animated: animated)

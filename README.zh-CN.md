@@ -158,7 +158,7 @@ enum Wallet: Route {
 
 路由不需要 `Hashable`：case 可以带闭包或 view model。
 
-`presentation` 可选 `.push`、`.zoom(source:)`、`.sheet(detents:grabber:)`、`.fullScreen`、`.zoomFullScreen(source:)`、`.overFullScreen`（透明，下面的页面留在屏幕上）、`.replaceStack`。sheet 和全屏页面有自己的导航栈，在里面 push 的页面留在里面。
+`presentation` 可选 `.push`、`.zoom(source:)`、`.sheet(detents:grabber:)`、`.fullScreen`、`.zoomFullScreen(source:)`、`.overFullScreen`（透明，下面的页面留在屏幕上）、`.zoomOverFullScreen(source:)`、`.replaceStack`。sheet 和全屏页面有自己的导航栈，在里面 push 的页面留在里面。
 
 ## 链接
 
