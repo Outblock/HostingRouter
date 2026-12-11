@@ -1,46 +1,48 @@
 import Foundation
 
 /// A value a link can carry: a path segment (`u/:id`) or a query item (`?q=`).
+///
+/// Parsing is a static function, not an initializer: a public `init?(String)` on `UUID` or `Int` would make
+/// `compactMap(UUID.init)` ambiguous in every app that imports this.
 public protocol RouteParameter {
-    init?(routeParameter: String)
+    static func parse(routeParameter: String) -> Self?
     var routeParameter: String { get }
 }
 
 extension String: RouteParameter {
-    public init?(routeParameter: String) { self = routeParameter }
+    public static func parse(routeParameter: String) -> String? { routeParameter }
     public var routeParameter: String { self }
 }
 
 extension Int: RouteParameter {
-    public init?(routeParameter: String) { self.init(routeParameter) }
+    public static func parse(routeParameter: String) -> Int? { Int(routeParameter) }
     public var routeParameter: String { String(self) }
 }
 
 extension Double: RouteParameter {
-    public init?(routeParameter: String) { self.init(routeParameter) }
+    public static func parse(routeParameter: String) -> Double? { Double(routeParameter) }
     public var routeParameter: String { String(self) }
 }
 
 extension Bool: RouteParameter {
-    public init?(routeParameter: String) {
+    public static func parse(routeParameter: String) -> Bool? {
         switch routeParameter.lowercased() {
-        case "1", "true", "yes": self = true
-        case "0", "false", "no": self = false
-        default: return nil
+        case "1", "true", "yes": true
+        case "0", "false", "no": false
+        default: nil
         }
     }
     public var routeParameter: String { self ? "true" : "false" }
 }
 
 extension UUID: RouteParameter {
-    public init?(routeParameter: String) { self.init(uuidString: routeParameter) }
+    public static func parse(routeParameter: String) -> UUID? { UUID(uuidString: routeParameter) }
     public var routeParameter: String { uuidString.lowercased() }
 }
 
 extension RawRepresentable where RawValue: RouteParameter {
-    public init?(routeParameter: String) {
-        guard let raw = RawValue(routeParameter: routeParameter) else { return nil }
-        self.init(rawValue: raw)
+    public static func parse(routeParameter: String) -> Self? {
+        RawValue.parse(routeParameter: routeParameter).flatMap(Self.init(rawValue:))
     }
     public var routeParameter: String { rawValue.routeParameter }
 }

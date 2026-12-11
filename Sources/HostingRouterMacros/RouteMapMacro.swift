@@ -206,8 +206,8 @@ public struct RouteMapMacro: MemberMacro, ExtensionMacro {
         let required = page.values.filter { !$0.optional }
         let optional = page.values.filter(\.optional)
         var conditions = ["let values = HostingRouter.RouteURL.match(url, \(literal(page.path!)))"]
-        conditions += required.map { "let \($0.binding) = values[\(literal($0.label!))].flatMap(\($0.type).init(routeParameter:))" }
-        let lets = optional.map { "let \($0.binding) = values[\(literal($0.label!))].flatMap(\($0.wrapped).init(routeParameter:))" }
+        conditions += required.map { "let \($0.binding) = values[\(literal($0.label!))].flatMap(\($0.type).parse(routeParameter:))" }
+        let lets = optional.map { "let \($0.binding) = values[\(literal($0.label!))].flatMap(\($0.wrapped).parse(routeParameter:))" }
         let made = page.values.isEmpty ? ".\(page.name)" : ".\(page.name)(\(page.values.map { "\($0.label!): \($0.binding)" }.joined(separator: ", ")))"
         // Indented relative to the `if`: the interpolation shifts every line after the first by the `if`'s own indent.
         let body = (lets + ["self = \(made)", "return"]).map { "        " + $0 }.joined(separator: "\n")

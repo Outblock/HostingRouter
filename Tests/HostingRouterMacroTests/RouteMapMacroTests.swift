@@ -60,7 +60,7 @@ final class RouteMapMacroTests: XCTestCase {
 
                 /// The page a link opens, by the `path:` patterns; nil when none matches.
                 public init?(url: Foundation.URL) {
-                    if let values = HostingRouter.RouteURL.match(url, "u/:id"), let id = values["id"].flatMap(UUID.init(routeParameter:)) {
+                    if let values = HostingRouter.RouteURL.match(url, "u/:id"), let id = values["id"].flatMap(UUID.parse(routeParameter:)) {
                         self = .profile(id: id)
                         return
                     }
