@@ -125,7 +125,7 @@ iOS 17+. Zoom transitions need iOS 18; before that they are plain pushes. The fu
 
 0.1: used in [Salty Lemon](https://saltylemon.app). The API may still change before 1.0.
 
-Not yet: tab bars, state restoration, a zoom source that is the view itself rather than its frame.
+Not yet: tab bars, state restoration.
 
 ## License
 
