@@ -1,7 +1,7 @@
 import XCTest
 
 /// Slow walk-throughs for the README's screen recordings. Skipped unless `TEST_RUNNER_DEMO=1` is set
-/// (`scripts/record-demos.sh` sets it and records each one).
+/// (`scripts/record-demos.py` sets it and records each one).
 @MainActor
 final class DemoRecordings: XCTestCase {
     private var app: XCUIApplication!
@@ -10,9 +10,10 @@ final class DemoRecordings: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO"] == "1", "recordings only")
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchEnvironment["NO_RESTORE"] = "1"
         app.launch()
         XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 10))
-        pause(1.5)
+        pause(3)   // the recording starts once the inbox is up
     }
 
     func testDemoPushPop() {
@@ -52,11 +53,31 @@ final class DemoRecordings: XCTestCase {
         tap("Message")
     }
 
+    func testDemoTabs() {
+        tap("Group chat 1")
+        tapTab("Profile")
+        tap("Message")
+        tapTab("Inbox")
+        tapTab("Inbox")
+        tapTab("Profile")
+    }
+
+    private func tapTab(_ label: String) {
+        tab(label).tap()
+        pause()
+    }
+
     private func tap(_ label: String) {
         let button = app.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: 5), label)
         button.tap()
         pause()
+    }
+
+    /// A tab's button: in the tab bar, or in the side bar iPhone Duo moves it to.
+    private func tab(_ label: String) -> XCUIElement {
+        let inBar = app.tabBars.buttons[label]
+        return inBar.exists ? inBar : app.buttons[label].firstMatch
     }
 
     private func swipeBack() {

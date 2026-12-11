@@ -8,6 +8,7 @@ final class ExampleUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchEnvironment["NO_RESTORE"] = "1"
         app.launch()
         XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 10))
     }
@@ -111,6 +112,41 @@ final class ExampleUITests: XCTestCase {
         app.buttons["Next"].tap()
         app.buttons["Back to inbox"].tap()
         XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5))
+    }
+
+    func testTabsKeepTheirOwnStacks() {
+        app.buttons["Group chat 1"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 1"].waitForExistence(timeout: 5))
+
+        tab("Profile").tap()
+        XCTAssertTrue(app.staticTexts["@you"].waitForExistence(timeout: 5))
+        app.buttons["Message"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 9"].waitForExistence(timeout: 5))
+
+        tab("Inbox").tap()
+        XCTAssertTrue(app.navigationBars["Chat 1"].waitForExistence(timeout: 5), "the Inbox tab kept its chat")
+        tab("Inbox").tap()
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5), "tapping the selected tab pops to its root")
+
+        tab("Profile").tap()
+        XCTAssertTrue(app.navigationBars["Chat 9"].waitForExistence(timeout: 5), "and the Profile tab kept its own")
+    }
+
+    func testLessonHidesTheTabBar() {
+        XCTAssertTrue(tab("Profile").isHittable)
+        app.buttons["Group chat 1"].tap()
+        app.buttons["Lesson 1"].tap()
+        XCTAssertTrue(app.staticTexts["Lesson 1"].waitForExistence(timeout: 5))
+        XCTAssertFalse(tab("Profile").isHittable)
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.navigationBars["Chat 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(tab("Profile").isHittable)
+    }
+
+    /// A tab's button: in the tab bar, or in the side bar iPhone Duo moves it to.
+    private func tab(_ label: String) -> XCUIElement {
+        let inBar = app.tabBars.buttons[label]
+        return inBar.exists ? inBar : app.buttons[label].firstMatch
     }
 
     private func swipeBack(from x: CGFloat) {

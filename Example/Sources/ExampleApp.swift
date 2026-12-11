@@ -5,8 +5,19 @@ import SwiftUI
 struct ExampleApp: App {
     var body: some Scene {
         WindowGroup {
-            RouterView { InboxView() }
-                .onOpenURL(AppRoute.init(url:))
+            let tabs = RouterTabs {
+                RouterTab("Inbox", systemImage: "tray") { InboxView() }
+                RouterTab("Profile", systemImage: "person") { ProfileView(name: "you") }
+            }
+            .onOpenURL(AppRoute.init(url:))
+
+            // Comes back where it was after iOS closes the app in the background (UI tests turn it off).
+            let environment = ProcessInfo.processInfo.environment
+            if environment["NO_RESTORE"] == nil {
+                tabs.restoresState(AppRoute.self)
+            } else {
+                tabs
+            }
         }
     }
 }
@@ -18,12 +29,12 @@ enum AppRoute {
     @Page(LessonView.self, path: "lesson/:id", presentation: .zoom(source: "lesson")) case lesson(id: Int)
     @Page(ProfileView.self, path: "u/:name") case profile(name: String)
     @Page(PickerView.self, presentation: .sheet(detents: [.medium, .large], grabber: true)) case picker(onPick: (String) -> Void)
-    @Page(SettingsView.self) case settings
-    @Page(ClipsView.self) case clips
-    @Page(ComposeView.self, presentation: .sheet()) case compose
-    @Page(AudienceView.self) case audience
-    @Page(SignUpView.self) case signUp(step: Int)
-    @Page(WelcomeView.self, presentation: .replaceStack) case welcome
+    @Page(SettingsView.self, path: "settings") case settings
+    @Page(ClipsView.self, path: "clips") case clips
+    @Page(ComposeView.self, path: "compose", presentation: .sheet()) case compose
+    @Page(AudienceView.self, path: "compose/audience") case audience
+    @Page(SignUpView.self, path: "signup/:step") case signUp(step: Int)
+    @Page(WelcomeView.self, path: "welcome", presentation: .replaceStack) case welcome
 }
 
 /// A view model with no view: `Router` reaches the stack on screen.
@@ -101,6 +112,7 @@ struct LessonView: View {
             .accessibilityLabel("Back")
         }
         .routeStatusBar(.lightContent)
+        .routeTabBar(.hidden)
     }
 }
 
@@ -153,6 +165,7 @@ struct ClipsView: View {
         .scrollTargetBehavior(.paging)
         .ignoresSafeArea()
         .swipeBack(true, fullWidth: false)
+        .routeTabBar(.hidden)
     }
 }
 
