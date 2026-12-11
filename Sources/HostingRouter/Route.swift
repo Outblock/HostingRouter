@@ -51,6 +51,8 @@ public enum RoutePresentation {
     /// Full screen over what is showing, which stays on screen under it: the page is see-through where it draws
     /// nothing (a card viewer over its set, a dimmed overlay). A stack of its own, like `.fullScreen`.
     case overFullScreen
+    /// `.overFullScreen`, zooming out of the view marked `.navigationSource(id)` and back into it (iOS 18+).
+    case zoomOverFullScreen(source: AnyHashable)
     /// The stack becomes its root and this page (sign-in done → home, a finished flow → its result).
     case replaceStack
 }
