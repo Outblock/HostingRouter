@@ -68,8 +68,10 @@ final class RouterNavigationController: UINavigationController, UINavigationCont
     override func viewDidLoad() {
         super.viewDidLoad()
         delegate = self
-        // A hidden bar turns the edge swipe off; this keeps it on.
+        // A hidden bar turns the back swipe off; these keep it on. On iOS 26 the edge swipe waits for the full-width
+        // one to fail, and with UIKit's own delegate that one never gets going while the bar is hidden.
         interactivePopGestureRecognizer?.delegate = self
+        if #available(iOS 26, *) { interactiveContentPopGestureRecognizer?.delegate = self }
     }
 
     override var childForStatusBarStyle: UIViewController? { topViewController }
@@ -93,13 +95,32 @@ final class RouterNavigationController: UINavigationController, UINavigationCont
 
     func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
         guard viewControllers.count > 1, transitionCoordinator == nil else { return false }
-        return (topViewController as? PageHostingController)?.swipeBack ?? true
+        guard let page = topViewController as? PageHostingController else { return true }
+        guard page.swipeBack else { return false }
+        // A page that keeps its width for itself still goes back from the edge. With the bar hidden only the
+        // full-width swipe starts at all (iOS 26), so it stands in for the edge one: from where the finger came down.
+        if #available(iOS 26, *), gesture === interactiveContentPopGestureRecognizer, !page.fullSwipeBack {
+            return touchDown <= Self.edgeWidth
+        }
+        return true
     }
 
-    /// The full-width back swipe (iOS 26) follows the top page's `.swipeBack`.
+    /// How far in from the leading edge the finger came down, for the edge check above.
+    private var touchDown: CGFloat = 0
+
+    func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        let x = touch.location(in: view).x
+        touchDown = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.bounds.width - x : x
+        return true
+    }
+
+    /// How far in from the leading edge a back swipe may start on a page without `fullWidth`.
+    static let edgeWidth: CGFloat = 24
+
+    /// The full-width back swipe (iOS 26) follows the top page's `.swipeBack`; `gestureRecognizerShouldBegin` keeps it to the edge without `fullWidth`.
     func updateGestures() {
         guard #available(iOS 26, *), let page = topViewController as? PageHostingController else { return }
-        interactiveContentPopGestureRecognizer?.isEnabled = page.swipeBack && page.fullSwipeBack
+        interactiveContentPopGestureRecognizer?.isEnabled = page.swipeBack
     }
 }
 #endif
