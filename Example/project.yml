@@ -1,0 +1,27 @@
+name: HostingRouterExample
+options:
+  bundleIdPrefix: io.outblock
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  HostingRouter:
+    path: ..
+targets:
+  HostingRouterExample:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: HostingRouter
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: Sources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [hostingrouter]
