@@ -72,6 +72,47 @@ final class ExampleUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["ada"].exists)
     }
 
+    func testSheetHasItsOwnStack() {
+        app.buttons["New post (a sheet with its own stack)"].tap()
+        XCTAssertTrue(app.navigationBars["New post"].waitForExistence(timeout: 5))
+
+        app.buttons["Audience"].tap()
+        XCTAssertTrue(app.navigationBars["Audience"].waitForExistence(timeout: 5))
+        app.buttons["Friends"].tap()
+        XCTAssertTrue(app.navigationBars["New post"].waitForExistence(timeout: 5), "pop stays inside the sheet")
+
+        app.buttons["Audience"].tap()
+        app.buttons["Post now"].tap()
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5), "one dismiss closes the whole sheet")
+        XCTAssertFalse(app.navigationBars["Audience"].exists)
+    }
+
+    func testFlowPopsToAStepAndClearsTheStack() {
+        app.buttons["Sign up (a flow that clears the stack)"].tap()
+        app.buttons["Next"].tap()
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["Step 3 of 3"].waitForExistence(timeout: 5))
+
+        app.buttons["Back to step 1"].tap()
+        XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 5))
+
+        app.buttons["Next"].tap()
+        app.buttons["Next"].tap()
+        app.buttons["Finish"].tap()
+        XCTAssertTrue(app.navigationBars["Welcome"].waitForExistence(timeout: 5))
+
+        swipeBack(from: 0.01)
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5), "the sign-up pages are gone")
+    }
+
+    func testPopToRoot() {
+        app.buttons["Sign up (a flow that clears the stack)"].tap()
+        app.buttons["Next"].tap()
+        app.buttons["Next"].tap()
+        app.buttons["Back to inbox"].tap()
+        XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 5))
+    }
+
     private func swipeBack(from x: CGFloat) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))

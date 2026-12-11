@@ -20,6 +20,10 @@ enum AppRoute {
     @Page(PickerView.self, presentation: .sheet(detents: [.medium, .large], grabber: true)) case picker(onPick: (String) -> Void)
     @Page(SettingsView.self) case settings
     @Page(ClipsView.self) case clips
+    @Page(ComposeView.self, presentation: .sheet()) case compose
+    @Page(AudienceView.self) case audience
+    @Page(SignUpView.self) case signUp(step: Int)
+    @Page(WelcomeView.self, presentation: .replaceStack) case welcome
 }
 
 /// A view model with no view: `Router` reaches the stack on screen.
@@ -42,6 +46,10 @@ struct InboxView: View {
                 RouteLink("Settings", to: AppRoute.settings)
                 RouteLink("Clips", to: AppRoute.clips)
                 Button("Open link hostingrouter://u/ada") { Router.open(URL(string: "hostingrouter://u/ada")!) }
+            }
+            Section("Stacks") {
+                RouteLink("New post (a sheet with its own stack)", to: AppRoute.compose)
+                RouteLink("Sign up (a flow that clears the stack)", to: AppRoute.signUp(step: 1))
             }
         }
         .routeTitle("Inbox")
@@ -145,5 +153,63 @@ struct ClipsView: View {
         .scrollTargetBehavior(.paging)
         .ignoresSafeArea()
         .swipeBack(true, fullWidth: false)
+    }
+}
+
+/// A sheet with a stack of its own: pushes stay inside it, and one dismiss closes all of it.
+struct ComposeView: View {
+    @Environment(\.navigator) private var navigator
+
+    var body: some View {
+        Form {
+            TextField("What's new?", text: .constant(""))
+            RouteLink("Audience", to: AppRoute.audience)
+        }
+        .routeTitle("New post")
+        .toolbar { Button("Cancel") { navigator.dismiss() } }
+    }
+}
+
+struct AudienceView: View {
+    @Environment(\.navigator) private var navigator
+
+    var body: some View {
+        List {
+            Button("Everyone") { navigator.pop() }
+            Button("Friends") { navigator.pop() }
+            Button("Post now") { navigator.dismiss() }
+        }
+        .routeTitle("Audience")
+    }
+}
+
+/// A multi-step flow: back to a given step, back to the start, or finish and leave nothing of it on the stack.
+struct SignUpView: View {
+    let step: Int
+    @Environment(\.navigator) private var navigator
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Step \(step) of 3").font(.largeTitle.bold())
+            if step < 3 {
+                RouteLink("Next", to: AppRoute.signUp(step: step + 1)).buttonStyle(.borderedProminent)
+            } else {
+                Button("Finish") { navigator.route(to: AppRoute.welcome) }.buttonStyle(.borderedProminent)
+                Button("Back to step 1") {
+                    navigator.popTo { if case .signUp(step: 1)? = $0 as? AppRoute { true } else { false } }
+                }
+                Button("Back to inbox") { navigator.popToRoot() }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .routeTitle("Sign up")
+    }
+}
+
+/// Opened with `.replaceStack`: the sign-up pages are gone, so back goes to the inbox.
+struct WelcomeView: View {
+    var body: some View {
+        Text("Welcome 🍋").font(.largeTitle.bold())
+            .routeTitle("Welcome")
     }
 }

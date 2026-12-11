@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0DE59E0426A34571F2B13632 /* ExampleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0C91DAFE9A03D0874AC18B /* ExampleUITests.swift */; };
+		4C444C0BBC468723D33665BC /* DemoRecordings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD76A135C924E0BB0B03C1E /* DemoRecordings.swift */; };
 		51783B61069DBEDC2649C4CF /* HostingRouter in Frameworks */ = {isa = PBXBuildFile; productRef = 589D6F077D2D9F896386FD44 /* HostingRouter */; };
 		DDC7215C3B858638E34C0C1A /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A1A020448CEAAA6D6CAA061 /* ExampleApp.swift */; };
 /* End PBXBuildFile section */
@@ -28,6 +29,7 @@
 		3C3ADB79E747E0F0A4D1CC09 /* HostingRouterExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HostingRouterExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		556E5A2F70858912D754B3A3 /* HostingRouter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HostingRouter; path = ..; sourceTree = SOURCE_ROOT; };
 		6A1A020448CEAAA6D6CAA061 /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
+		7CD76A135C924E0BB0B03C1E /* DemoRecordings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecordings.swift; sourceTree = "<group>"; };
 		EA0C91DAFE9A03D0874AC18B /* ExampleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -73,6 +75,7 @@
 		BC28644A77B7A43B3A68B776 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				7CD76A135C924E0BB0B03C1E /* DemoRecordings.swift */,
 				EA0C91DAFE9A03D0874AC18B /* ExampleUITests.swift */,
 			);
 			path = UITests;
@@ -169,6 +172,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4C444C0BBC468723D33665BC /* DemoRecordings.swift in Sources */,
 				0DE59E0426A34571F2B13632 /* ExampleUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
