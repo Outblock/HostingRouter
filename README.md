@@ -37,8 +37,17 @@ Swift Package Manager: in Xcode, File › Add Package Dependencies…, `https://
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/outblock/HostingRouter", from: "0.1.0"),
+.package(url: "https://github.com/outblock/HostingRouter", from: "0.2.0"),
 ```
+
+Two products. Pick one:
+
+| Product | Import | What you get |
+|---|---|---|
+| `HostingRouterRouteMap` | `import HostingRouterRouteMap` | everything, plus the `@RouteMap` / `@Page` macros (the examples here) |
+| `HostingRouter` | `import HostingRouter` | the router alone: conform your own enum to `Route` and write `page` yourself. No macro, so no swift-syntax build and no "Trust & Enable" prompt in Xcode or CI |
+
+Upgrading from 0.1: if you use `@RouteMap`, depend on `HostingRouterRouteMap` and import it instead.
 
 ## Why
 

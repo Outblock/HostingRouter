@@ -1,4 +1,4 @@
-import HostingRouter
+import HostingRouterRouteMap
 import SwiftUI
 
 @main

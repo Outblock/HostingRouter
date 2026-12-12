@@ -35,8 +35,17 @@ Router.open(URL(string: "myapp://chat/1")!)
 Swift Package Manager：在 Xcode 里选 File › Add Package Dependencies…，填 `https://github.com/outblock/HostingRouter`。或者写进 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/outblock/HostingRouter", from: "0.1.0"),
+.package(url: "https://github.com/outblock/HostingRouter", from: "0.2.0"),
 ```
+
+两个 product，选一个：
+
+| Product | Import | 内容 |
+|---|---|---|
+| `HostingRouterRouteMap` | `import HostingRouterRouteMap` | 全部功能，加上 `@RouteMap` / `@Page` 宏（本文示例用的就是它） |
+| `HostingRouter` | `import HostingRouter` | 只有路由：自己的 enum 实现 `Route`、自己写 `page`。不带宏，不编译 swift-syntax，Xcode 和 CI 也不会弹「Trust & Enable」 |
+
+从 0.1 升级：用了 `@RouteMap` 的话，改依赖 `HostingRouterRouteMap` 并 import 它。
 
 ## 为什么做这个
 

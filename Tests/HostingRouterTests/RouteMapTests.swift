@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import HostingRouter
+import HostingRouterRouteMap
 
 struct ProfileView: View { let id: UUID; var body: some View { Text(id.uuidString) } }
 struct SearchView: View { let q: String?; let page: Int; var body: some View { Text(q ?? "") } }
