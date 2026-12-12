@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		0DE59E0426A34571F2B13632 /* ExampleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0C91DAFE9A03D0874AC18B /* ExampleUITests.swift */; };
 		4C444C0BBC468723D33665BC /* DemoRecordings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD76A135C924E0BB0B03C1E /* DemoRecordings.swift */; };
-		51783B61069DBEDC2649C4CF /* HostingRouter in Frameworks */ = {isa = PBXBuildFile; productRef = 589D6F077D2D9F896386FD44 /* HostingRouter */; };
+		51783B61069DBEDC2649C4CF /* HostingRouterRouteMap in Frameworks */ = {isa = PBXBuildFile; productRef = F7FF63B38B43C31F101835AA /* HostingRouterRouteMap */; };
 		DDC7215C3B858638E34C0C1A /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A1A020448CEAAA6D6CAA061 /* ExampleApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -27,9 +27,9 @@
 		026AF71F905CD18B092CB9AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0986D246E6040DD53A5405F2 /* HostingRouterExampleUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HostingRouterExampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C3ADB79E747E0F0A4D1CC09 /* HostingRouterExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HostingRouterExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		556E5A2F70858912D754B3A3 /* HostingRouter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HostingRouter; path = ..; sourceTree = SOURCE_ROOT; };
 		6A1A020448CEAAA6D6CAA061 /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
 		7CD76A135C924E0BB0B03C1E /* DemoRecordings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecordings.swift; sourceTree = "<group>"; };
+		E6CFFA0262C6D3C411F418B8 /* HostingRouter-split */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "HostingRouter-split"; path = ..; sourceTree = SOURCE_ROOT; };
 		EA0C91DAFE9A03D0874AC18B /* ExampleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -38,7 +38,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				51783B61069DBEDC2649C4CF /* HostingRouter in Frameworks */,
+				51783B61069DBEDC2649C4CF /* HostingRouterRouteMap in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,7 +57,7 @@
 		454894E324484E6B3D47F08D /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				556E5A2F70858912D754B3A3 /* HostingRouter */,
+				E6CFFA0262C6D3C411F418B8 /* HostingRouter-split */,
 			);
 			name = Packages;
 			sourceTree = SOURCE_ROOT;
@@ -106,7 +106,7 @@
 			);
 			name = HostingRouterExample;
 			packageProductDependencies = (
-				589D6F077D2D9F896386FD44 /* HostingRouter */,
+				F7FF63B38B43C31F101835AA /* HostingRouterRouteMap */,
 			);
 			productName = HostingRouterExample;
 			productReference = 3C3ADB79E747E0F0A4D1CC09 /* HostingRouterExample.app */;
@@ -418,9 +418,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		589D6F077D2D9F896386FD44 /* HostingRouter */ = {
+		F7FF63B38B43C31F101835AA /* HostingRouterRouteMap */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = HostingRouter;
+			productName = HostingRouterRouteMap;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

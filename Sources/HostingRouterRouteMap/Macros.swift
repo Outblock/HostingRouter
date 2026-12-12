@@ -1,4 +1,8 @@
 import SwiftUI
+@_exported import HostingRouter
+
+// `@RouteMap` and `@Page` live in their own product so apps that only use the router never build a macro
+// (no swift-syntax build, no "Trust & Enable" prompt in Xcode or CI).
 
 /// Makes an enum a route map: each `@Page` case opens its view, and the enum becomes a `Route`.
 ///
